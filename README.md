@@ -17,6 +17,13 @@ A personal "watcher" agent with two schedules driving one Lambda:
 **Does:** Google Calendar free/busy → NWS weather → NOAA tide predictions → Bedrock Nova verdict → FBC availability + your bookings
 **Reports back via:** SNS (email, or add an SMS subscription)
 
+## Example alert
+The every-6h weather watcher only emails when something's actionable. Here it
+caught several days improving and **queued a booking** on a free one — the
+scraper then places it:
+
+![Weather alert email: four days "looking BETTER" with open boats; the Tuesday entry reads "Queued a booking: 'Merica, Weekday Afternoon — the scraper will place it."](docs/weather-alert.png)
+
 ## Architecture
 
 ```

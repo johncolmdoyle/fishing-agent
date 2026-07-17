@@ -34,3 +34,6 @@ __pycache__/
 # --- Scraper output (screenshots, page dumps, logs — contain member PII) ---
 scraper/output/
 *.log
+
+# --- macOS ---
+.DS_Store

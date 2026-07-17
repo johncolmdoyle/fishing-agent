@@ -650,6 +650,19 @@ def _s3_client():
     return boto3.client("s3"), bucket
 
 
+def _get_csrf_token(page):
+    """AEM issues a CSRF token that must accompany POST/PATCH requests."""
+    try:
+        r = page.request.get(
+            "https://reservations.freedomboatclub.com/libs/granite/csrf/token.json",
+            timeout=30_000)
+        if r.ok:
+            return r.json().get("token")
+    except Exception:
+        pass
+    return None
+
+
 def _notify(subject, message):
     """Best-effort SNS publish so a booking/dry-run pings the member."""
     print(f"[notify] {subject}: {message}")
@@ -736,9 +749,12 @@ def process_booking_request(page, member_id, location_id):
                 f"[{req.get('slotName')}]. Set FBC_BOOK_DRY_RUN=0 to book for real.")
         return
 
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    csrf = _get_csrf_token(page)
+    if csrf:
+        headers["CSRF-Token"] = csrf  # AEM rejects mutating requests without it
     resp = page.request.post(RESERVATIONS_API, data=json.dumps(payload),
-                             headers={"Content-Type": "application/json"},
-                             timeout=60_000)
+                             headers=headers, timeout=60_000)
     body = resp.text()
     if resp.ok:
         try:
