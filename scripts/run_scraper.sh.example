@@ -1,0 +1,52 @@
+#!/bin/bash
+#
+# Template for the FBC scraper runner the launchd agent invokes
+# (see com.fishingagent.scraper.plist.example). Copy to run_scraper.sh and fill
+# in PROFILE / BUCKET / TOPIC. The real run_scraper.sh is gitignored.
+#
+# Each run: refreshes availability + your reservations to S3, and processes any
+# pending booking suggestion the Lambda queued.
+#
+# Booking is DRY-RUN by default (FBC_BOOK_DRY_RUN=1) — it logs the exact
+# reservation it WOULD place but does not book. Set FBC_BOOK_DRY_RUN=0 to
+# actually book. It never cancels anything.
+#
+set -uo pipefail
+
+# Repo root is auto-detected from this script's location.
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PROFILE="${AWS_PROFILE:-your-aws-sso-profile}"
+BUCKET="${FBC_REPORT_BUCKET:-your-fbc-reports-bucket}"
+TOPIC="${FBC_SNS_TOPIC_ARN:-arn:aws:sns:us-east-1:YOUR_ACCOUNT_ID:fishing-agent-alerts}"
+DRY_RUN="${FBC_BOOK_DRY_RUN:-1}"   # 1 = dry-run (default). 0 = book for real.
+
+# launchd starts with a bare PATH; add Homebrew + Docker (adjust for your setup).
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+export AWS_REGION="us-east-1"
+
+echo "===== $(date '+%Y-%m-%d %H:%M:%S %Z') ====="
+
+# Temporary credentials from the SSO session (valid while `aws sso login` is
+# active). If the session has expired, the run is skipped until you re-login.
+if ! CREDS="$(aws configure export-credentials --profile "$PROFILE" --format env 2>/dev/null)"; then
+  echo "No AWS credentials — run:  aws sso login --profile $PROFILE"
+  exit 0
+fi
+eval "$CREDS"
+
+if ! docker info >/dev/null 2>&1; then
+  echo "Docker isn't running — start Docker Desktop. Skipping this run."
+  exit 0
+fi
+
+docker run --rm \
+  --env-file "$REPO/scraper/.env" \
+  -e FBC_CHECK_DATE= \
+  -e FBC_WINDOW_DAYS=7 \
+  -e FBC_REPORT_BUCKET="$BUCKET" \
+  -e FBC_SNS_TOPIC_ARN="$TOPIC" \
+  -e FBC_BOOK_DRY_RUN="$DRY_RUN" \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN -e AWS_REGION \
+  -v "$REPO/scraper/output:/output" \
+  fbc-check
+echo "exit: $?"

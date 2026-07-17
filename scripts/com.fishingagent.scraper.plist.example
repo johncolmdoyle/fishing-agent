@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Template launchd agent. Copy to com.fishingagent.scraper.plist, replace
+  /ABSOLUTE/PATH/TO/fishing-agent with your checkout path, then:
+    cp com.fishingagent.scraper.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.fishingagent.scraper.plist
+  The real .plist is gitignored (it embeds an absolute local path).
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.fishingagent.scraper</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/ABSOLUTE/PATH/TO/fishing-agent/scripts/run_scraper.sh</string>
+    </array>
+
+    <!-- Run hourly. -->
+    <key>StartInterval</key>
+    <integer>3600</integer>
+
+    <!-- Also run once right after loading, for a quick smoke test. -->
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/ABSOLUTE/PATH/TO/fishing-agent/scraper/output/launchd.log</string>
+    <key>StandardErrorPath</key>
+    <string>/ABSOLUTE/PATH/TO/fishing-agent/scraper/output/launchd.log</string>
+</dict>
+</plist>

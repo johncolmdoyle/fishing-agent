@@ -1,0 +1,36 @@
+# --- Secrets / credentials (NEVER commit) ---
+.env
+.env.*
+scraper/.env
+scraper/.env.example          # can't be verified from here; publish keys via README instead
+
+# --- Local tooling config ---
+.claude/
+
+# --- Personalized local deploy config (commit the .example templates instead) ---
+scripts/run_scraper.sh
+scripts/com.fishingagent.scraper.plist
+
+# --- Terraform ---
+terraform/.terraform/
+terraform/build/
+# state can contain secrets in plaintext
+*.tfstate
+*.tfstate.*
+# tfvars hold the Google OAuth secret — never commit them (keep the .example)
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# --- Python ---
+__pycache__/
+*.pyc
+
+# --- Scraper output (screenshots, page dumps, logs — contain member PII) ---
+scraper/output/
+*.log

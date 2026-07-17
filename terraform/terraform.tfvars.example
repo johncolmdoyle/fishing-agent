@@ -1,0 +1,20 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is gitignored because
+# it holds the Google OAuth credentials — do not commit it.
+
+# Where the daily digest is emailed (you'll get an SNS confirmation to click).
+notification_email = "you@example.com"
+
+# --- Google OAuth (see README "One-time setup") ---
+# client_id / client_secret: from the Desktop OAuth client in Google Cloud.
+# refresh_token: printed by scripts/get_google_refresh_token.py.
+google_client_id     = "xxxxxxxx.apps.googleusercontent.com"
+google_client_secret = "GOCSPX-xxxxxxxx"
+google_refresh_token = "1//xxxxxxxx"
+
+# --- Optional overrides (defaults shown) ---
+# fbc_reservation_url = "https://reservations.freedomboatclub.com/"
+# fbc_report_bucket   = "fishing-agent-fbc-reports"   # must be globally unique
+# window_days         = "5"
+# home_lat            = "32.7765"
+# home_lon            = "-79.9311"
+# tide_station        = "8665530"
